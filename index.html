@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid #FFB38A;outline-offset:2px}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .map{grid-area:m;position:relative;min-width:0}
 #map{display:block;width:100%;aspect-ratio:184/80;cursor:pointer}
-.key{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:14px;color:#D3D9E2;margin-top:4px}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:-1px}
+.mw{position:relative;width:100%}.by{position:absolute;left:0;bottom:2%;text-align:center;font-size:clamp(12px,2vw,16px);line-height:1.4;color:#C3CAD6;pointer-events:none}.by b{display:block;color:#fff;font-size:1.12em}.key{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:14px;color:#D3D9E2;margin-top:4px}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:-1px}
 #tip{position:absolute;z-index:3;max-width:230px;background:#fff;color:#10151F;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:0 8px 24px rgba(0,0,0,.4)}#tip b{display:block}
 .list{grid-area:l;min-height:0;display:flex;flex-direction:column;background:#1A2130;border-radius:18px;overflow:hidden}
 .nx{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#263044;border-bottom:3px solid #FF6A13}
@@ -34,12 +34,12 @@ button:focus-visible{outline:3px solid #FFB38A;outline-offset:2px}
 .r b{display:block;font-size:16px;line-height:1.4}.r span{font-size:13.5px;color:#AEB7C5;line-height:1.4;display:block}.r em{font-style:normal;font-size:15px;direction:ltr;font-variant-numeric:tabular-nums;color:#D3D9E2;white-space:nowrap}
 .r.ok em{direction:rtl;color:#FF8A45;font-weight:700}.r.nxt{background:#2B2A33}.r.home{box-shadow:inset -4px 0 #FF6A13}
 footer{grid-area:f;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:12.5px;color:#9FA9B8}
-@media(min-width:1000px){.w{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1.65fr) minmax(360px,1fr);grid-template-areas:"h h" "c l" "m l" "f f";gap:18px;padding:24px;min-height:720px}.map{display:flex;flex-direction:column;justify-content:center;align-items:center}#map{width:min(100%,calc((100vh - 470px)*2.3))}h1{font-size:36px}}
+@media(min-width:1000px){.w{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1.65fr) minmax(360px,1fr);grid-template-areas:"h h" "c l" "m l" "f f";gap:18px;padding:24px;min-height:720px}.map{display:flex;flex-direction:column;justify-content:center;align-items:center}.mw{width:min(100%,calc((100vh - 470px)*2.3))}h1{font-size:36px}}
 @media(prefers-reduced-motion:reduce){.now i{animation:none}}
 </style></head><body><div class="w">
 <header><h1>ساڵی نوێ گەیشتووەتە کوێ؟</h1><div class="now"><b id="clk">--:--:--</b><i></i>کاتی هەولێر</div></header>
 <section class="hero" id="hero"><canvas id="fx"></canvas><div class="chips" id="chips"></div><p id="lab"></p><div class="t" role="timer"><div><b id="hh">00</b><span>کاژێر</span></div><div><b id="mm">00</b><span>خولەک</span></div><div><b id="ss">00</b><span>چرکە</span></div></div></section>
-<section class="map"><canvas id="map" role="img" aria-label="نەخشەی جیهان: ئەو شوێنانەی چوونەتە ساڵی 2027"></canvas><div id="tip"></div><div class="key"><span><i style="background:#FF6A13"></i>چووەتە 2027</span><span><i style="background:#FFD9A8"></i>کەمێکی دیکە دەچێت</span><span><i style="background:#4B5870"></i>هێشتا لە 2026ـدایە</span></div></section>
+<section class="map"><div class="mw"><canvas id="map" role="img" aria-label="نەخشەی جیهان: ئەو شوێنانەی چوونەتە ساڵی 2027"></canvas><p class="by">گرافیک و دیزاین:<b>بژار زوبێر</b></p></div><div id="tip"></div><div class="key"><span><i style="background:#FF6A13"></i>چووەتە 2027</span><span><i style="background:#FFD9A8"></i>کەمێکی دیکە دەچێت</span><span><i style="background:#4B5870"></i>هێشتا لە 2026ـدایە</span></div></section>
 <section class="list"><div class="nx"><div><small id="nl">دوای کەمێکی دیکە</small><strong id="nn"></strong></div><div class="d" id="nd"></div></div><div id="rows"></div></section>
 <footer><span id="cnt"></span><span>سەرچاوە: بنکەدراوەی ناوچە کاتییەکانی IANA</span></footer></div>
 <script>
@@ -83,7 +83,7 @@ let busy=0;function go(){busy=performance.now()+7500}
 let lf=0;(function loop(t){requestAnimationFrame(loop);if(calm||document.hidden)return;if(t<busy||t-lf>80){lf=t;draw()}})(0);
 function near(e){const b=cv.getBoundingClientRect(),X=(e.clientX-b.left)/b.width*D.W,V=(e.clientY-b.top)/b.height*D.H;let m=b.width<500?22:7,z=-1;const f=(a,b2,i,w)=>{const d=((a-X)**2+(b2-V)**2)*w;if(d<m){m=d;z=i}};for(const d of dots)f(d[0],d[1],d[2],1);D.g.forEach((g,i)=>f(g[3],g[4],i,1));return[z,e.clientX-b.left,e.clientY-b.top,b]}
 function tipText(){const g=D.g[tip],L=at(tip)-Date.now();$('tip').innerHTML=`<b>${g[1].split('، ').slice(0,3).join('، ')}</b>${g[2]}<br>${L<=0?'چووەتە 2027، '+(L>-6e4?'هەر ئێستا':ago(-L)+' لەمەوپێش'):'ماوە: <span dir="ltr">'+hms(L).join(':')+'</span>'}`}
-function show(e){const[z,X,V,b]=near(e);if(z!==tip){tip=z;draw()}if(z<0){$('tip').style.opacity=0;return z}tipText();const T=$('tip'),w=T.offsetWidth,h=T.offsetHeight;T.style.left=Math.min(b.width-w,Math.max(0,X-w/2))+cv.offsetLeft+'px';T.style.top=(V-h-14>-60?V-h-14:V+18)+cv.offsetTop+'px';T.style.opacity=1;return z}
+function show(e){const[z,X,V,b]=near(e);if(z!==tip){tip=z;draw()}if(z<0){$('tip').style.opacity=0;return z}tipText();const T=$('tip'),M=cv.parentNode,w=T.offsetWidth,h=T.offsetHeight;T.style.left=Math.min(b.width-w,Math.max(0,X-w/2))+M.offsetLeft+'px';T.style.top=(V-h-14>-60?V-h-14:V+18)+M.offsetTop+'px';T.style.opacity=1;return z}
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')show(e)});cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){tip=-1;$('tip').style.opacity=0;draw()}});
 let hide;cv.addEventListener('click',e=>{show(e);clearTimeout(hide);if(e.pointerType!=='mouse')hide=setTimeout(()=>{tip=-1;$('tip').style.opacity=0},6000)});
 // ---- fireworks when the chosen place reaches midnight
